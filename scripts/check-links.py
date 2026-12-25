@@ -6,6 +6,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 LINK_PATTERN = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 HEADING_PATTERN = re.compile(r"^#{1,6}\s+(.+)$", re.MULTILINE)
@@ -57,7 +58,15 @@ def get_anchors(path):
         content = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return set()
-    return {heading_to_anchor(m) for m in HEADING_PATTERN.findall(content)}
+    # GitHub suffixes repeated slugs with -1, -2, ...
+    anchors = set()
+    seen = {}
+    for m in HEADING_PATTERN.findall(content):
+        slug = heading_to_anchor(m)
+        n = seen.get(slug, 0)
+        seen[slug] = n + 1
+        anchors.add(slug if n == 0 else f"{slug}-{n}")
+    return anchors
 
 
 def check_file(filepath, root):
@@ -78,10 +87,14 @@ def check_file(filepath, root):
         # Strip inline code spans before matching links
         line_no_code = re.sub(r"`[^`]+`", "", line)
         for match in LINK_PATTERN.finditer(line_no_code):
-            target = match.group(2).strip()
+            # Drop an optional link title ("path "title"") and angle brackets
+            parts = match.group(2).strip().split()
+            if not parts:
+                continue
+            target = unquote(parts[0].strip("<>"))
 
-            # Skip external URLs, special schemes, and non-path targets
-            if re.match(r"^(https?://|mailto:|#$)", target):
+            # Skip external URLs, any URI scheme, and non-path targets
+            if re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]*:|#$)", target):
                 continue
             if target in ("...", ):
                 continue
@@ -103,11 +116,13 @@ def check_file(filepath, root):
                 path_part, fragment = target, None
 
             # Resolve relative to the file's directory
-            resolved = (filepath.parent / path_part).resolve()
+            # Root-absolute targets resolve against the repo root, as on GitHub
+            base = root if path_part.startswith("/") else filepath.parent
+            resolved = (base / path_part.lstrip("/")).resolve()
 
             if not resolved.exists():
                 errors.append((filepath, line_num, target, "file/dir not found"))
-            elif fragment:
+            elif fragment and resolved.is_file() and resolved.suffix.lower() == ".md":
                 anchors = get_anchors(resolved)
                 if fragment not in anchors:
                     errors.append((filepath, line_num, target, "anchor not found"))
