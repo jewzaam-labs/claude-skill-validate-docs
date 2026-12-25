@@ -31,7 +31,7 @@ claude --skill-dir /path/to/claude-skill-validate-docs
 
 Invoke from Claude Code with any of these phrasings:
 
-```
+```text
 validate docs in supply-chain-analysis/
 fact-check the analysis against the source
 are these numbers right?
