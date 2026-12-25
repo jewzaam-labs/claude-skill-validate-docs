@@ -16,9 +16,10 @@ claude-skill-validate-docs/
 
 ## Key Files
 
-- `SKILL.md` — single-file skill. Frontmatter `description` field controls
+- [SKILL.md](SKILL.md) — single-file skill. Frontmatter `description` field controls
   triggering. Body contains workflow phases, validator prompt template,
   error classification, and output format.
+- [README.md](README.md) — project documentation
 
 ## Conventions
 
@@ -27,7 +28,7 @@ claude-skill-validate-docs/
 - Validators must produce evidence (command output or file excerpts) for every
   VERIFIED claim. "No contradiction found" is UNVERIFIABLE, not VERIFIED
 - Counts always use shell commands (`wc -l`, `grep -c`), never manual estimation
-- Max 5 parallel subagents, 2 files per agent ideal batch size
+- 2 files per agent ideal batch size; agent count is set in `SKILL.md`
 - Description field is intentionally verbose/pushy to combat undertriggering
 
 ## Development

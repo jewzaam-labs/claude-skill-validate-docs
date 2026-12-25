@@ -48,6 +48,8 @@ assume it's all wrong and prove it
 
 ### Workflow
 
+The authoritative workflow is in [SKILL.md](SKILL.md); project conventions are in [CLAUDE.md](CLAUDE.md).
+
 1. **Inventory** — discover and batch documentation files
 2. **Validate** — parallel subagents check every claim with evidence
 3. **Present** — compiled findings with severity, approval gate before fixes
