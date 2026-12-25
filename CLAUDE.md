@@ -6,7 +6,7 @@ Claude Code skill for validating documentation claims against source files.
 
 ## Project Structure
 
-```
+```text
 claude-skill-validate-docs/
 ├── SKILL.md          # skill definition (frontmatter + instructions)
 ├── CLAUDE.md         # this file

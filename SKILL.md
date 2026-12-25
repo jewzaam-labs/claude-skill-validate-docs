@@ -65,7 +65,7 @@ than what these agents need.
 Dispatch one subagent per batch (model: `sonnet`). Each agent receives
 this prompt template:
 
-```
+```text
 You are a fact-checker. Read [FILE] and verify EVERY factual claim against
 actual source files under [SOURCE_DIR]. Assume everything is wrong until
 proven otherwise.
@@ -109,6 +109,7 @@ Count your findings at the end:
 - VERIFIED count
 - WRONG count
 - UNVERIFIABLE count
+
 ```
 
 **Batch sizing**: 2 files per agent is ideal — narrower scope means deeper
@@ -128,7 +129,7 @@ git history and file headers, not deep content analysis.
 Attribution checks validate what exists — they do not require fields
 that are absent.
 
-```
+```text
 You are an attribution auditor. Read every documentation file in [DOCS_DIR]
 and check attribution claims against the actual source files under
 [SOURCE_DIR].
@@ -196,7 +197,7 @@ Only after user approves fixes from Phase 3.
 Dispatch fix agents (model: `sonnet`, one per file or pair of files) with
 explicit instructions for each WRONG finding. Each fix agent receives:
 
-```
+```text
 Fix validated errors in [FILE]. Read the file, make these specific
 corrections, and write the corrected version:
 
@@ -247,6 +248,7 @@ gate as Phase 3).
 ## Validator Quality Standards
 
 Good validators:
+
 - Run `wc -l` on every file whose line count is claimed
 - Read actual file content for every code snippet comparison
 - `grep` for every claimed tool/flag/param in the actual config
@@ -255,6 +257,7 @@ Good validators:
 - Show the command or file excerpt that proves each VERIFIED claim
 
 Bad validators:
+
 - Trust file names as evidence of content
 - Skip "obvious" claims
 - Report VERIFIED without showing evidence
@@ -289,4 +292,5 @@ Final report after all phases:
 ### Validation Not Attempted
 
 - [list any files or sections skipped and why]
+
 ```
